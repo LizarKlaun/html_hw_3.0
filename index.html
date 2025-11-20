@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<h1>JS: Об'єкти, Масиви, Рядки, Об'єкти</h1>
+
+<div class="box">
+<h2>Завдання 1: Список покупок</h2>
+<button onclick="showShoppingList()">Показати список</button>
+<button onclick="addShoppingItem()">Додати покупку</button>
+<button onclick="buyItem()">Позначити як куплену</button>
+<div class="out" id="out1"></div>
+</div>
+
+<div class="box">
+<h2>Завдання 2: Чек в магазині</h2>
+<button onclick="showReceipt()">Показати чек</button>
+<button onclick="showTotal()">Загальна сума</button>
+<button onclick="showMostExpensive()">Найдорожча покупка</button>
+<button onclick="showAveragePrice()">Середня вартість</button>
+<div class="out" id="out2"></div>
+</div>
+
+<div class="box">
+<h2>Завдання 3: Масив стилів</h2>
+<input id="text3" type="text" placeholder="Текст для відображення">
+<button onclick="showStyledText()">Показати текст зі стилями</button>
+<div class="out" id="out3"></div>
+</div>
+
+<div class="box">
+<h2>Завдання 4: Аудиторії академії</h2>
+<button onclick="showRooms()">Всі аудиторії</button>
+<input id="dept4" type="text" placeholder="Кафедра">
+<button onclick="showRoomsByDept()">Аудиторії для кафедри</button>
+<input id="groupSize4" type="number" placeholder="Кількість студентів">
+<input id="groupDept4" type="text" placeholder="Кафедра групи">
+<button onclick="showRoomsForGroup()">Аудиторії для групи</button>
+<button onclick="sortRoomsBySeats()">Сортувати за місцями</button>
+<button onclick="sortRoomsByName()">Сортувати за назвою</button>
+<div class="out" id="out4"></div>
+</div>
+
+<script>
+let shoppingList = [
+  {name:'Хліб', quantity:2, bought:false},
+  {name:'Молоко', quantity:1, bought:true},
+  {name:'Яйця', quantity:12, bought:false}
+];
+
+function showShoppingList(){
+  let sorted = [...shoppingList].sort((a,b)=>a.bought-b.bought);
+  let str = sorted.map(i=>`${i.name} - ${i.quantity} - ${i.bought?'куплено':'не куплено'}`).join('\n');
+  out1.textContent = str;
+}
+
+function addShoppingItem(){
+  let name = prompt('Назва товару');
+  let qty = +prompt('Кількість');
+  if(!name||isNaN(qty)) return;
+  let item = shoppingList.find(i=>i.name===name);
+  if(item) item.quantity += qty;
+  else shoppingList.push({name:name, quantity:qty, bought:false});
+  showShoppingList();
+}
+
+function buyItem(){
+  let name = prompt('Назва купленого товару');
+  let item = shoppingList.find(i=>i.name===name);
+  if(item) item.bought = true;
+  showShoppingList();
+}
+
+let receipt = [
+  {name:'Хліб', quantity:2, price:10},
+  {name:'Молоко', quantity:1, price:15},
+  {name:'Яйця', quantity:12, price:2}
+];
+
+function showReceipt(){
+  out2.textContent = receipt.map(i=>`${i.name} - ${i.quantity} шт - ${i.price} грн/шт`).join('\n');
+}
+function showTotal(){
+  let total = receipt.reduce((sum,i)=>sum+i.quantity*i.price,0);
+  out2.textContent = 'Загальна сума: '+total+' грн';
+}
+function showMostExpensive(){
+  let maxItem = receipt.reduce((max,i)=>i.price>max.price?i:max, receipt[0]);
+  out2.textContent = `Найдорожча покупка: ${maxItem.name} - ${maxItem.price} грн/шт`;
+}
+function showAveragePrice(){
+  let totalQty = receipt.reduce((sum,i)=>sum+i.quantity,0);
+  let totalSum = receipt.reduce((sum,i)=>sum+i.quantity*i.price,0);
+  let avg = (totalSum/totalQty).toFixed(2);
+  out2.textContent = `Середня вартість одного товару: ${avg} грн`;
+}
+
+let stylesArray = [
+  {prop:'color', value:'red'},
+  {prop:'font-size', value:'20px'},
+  {prop:'text-decoration', value:'underline'},
+  {prop:'text-align', value:'center'}
+];
+function showStyledText(){
+  let text = document.getElementById('text3').value;
+  let styleStr = stylesArray.map(s=>`${s.prop}:${s.value}`).join('; ');
+  document.getElementById('out3').innerHTML = `<div style="${styleStr}">${text}</div>`;
+}
+
+let rooms = [
+  {name:'А101', seats:15, dept:'Математика'},
+  {name:'А102', seats:20, dept:'Фізика'},
+  {name:'А103', seats:12, dept:'Математика'},
+  {name:'Б201', seats:18, dept:'Хімія'}
+];
+
+function showRooms(){
+  out4.textContent = rooms.map(r=>`${r.name} - ${r.seats} місць - ${r.dept}`).join('\n');
+}
+function showRoomsByDept(){
+  let dept = document.getElementById('dept4').value;
+  out4.textContent = rooms.filter(r=>r.dept===dept).map(r=>`${r.name} - ${r.seats}`).join('\n')||'Немає аудиторій';
+}
+function showRoomsForGroup(){
+  let size = +document.getElementById('groupSize4').value;
+  let dept = document.getElementById('groupDept4').value;
+  out4.textContent = rooms.filter(r=>r.seats>=size && r.dept===dept).map(r=>`${r.name} - ${r.seats}`).join('\n')||'Немає аудиторій';
+}
+function sortRoomsBySeats(){
+  rooms.sort((a,b)=>a.seats-b.seats); showRooms();
+}
+function sortRoomsByName(){
+  rooms.sort((a,b)=>a.name.localeCompare(b.name)); showRooms();
+}
+</script>
+</body>
+</html>
